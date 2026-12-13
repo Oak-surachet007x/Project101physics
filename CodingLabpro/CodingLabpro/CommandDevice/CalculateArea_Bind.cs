@@ -27,33 +27,17 @@ namespace CodingLabpro.CommandDevice
         [Required(ErrorMessage = "กรุณาเลือกหน่วยการวัด")]
         public string UnitY { get; set; }
 
-        private float UnitXForCal(string UnitX)
-        {
-            switch (UnitX)
-            {
-                case "cm":
-                    return 1E-2f;
-                case "mm":
-                    return 1E-3f;
-                case "μm":
-                    return 1E-6f;
-                default:
-                    return 0;
 
-            }
-        }
-
-
-        private float UnitYForCal(string UnitY)
+        private double UnitToPrefix(string UnitY)
         {
             switch (UnitY)
             {
                 case "cm":
-                    return 1E-2f;
+                    return 1E-2;
                 case "mm":
-                    return 1E-3f;
+                    return 1E-3;
                 case "μm":
-                    return 1E-6f;
+                    return 1E-6;
                 default:
                     return 0;
 
@@ -66,21 +50,32 @@ namespace CodingLabpro.CommandDevice
             Debug.WriteLine($"[timer Motor] = {Timer} ms");
             return Timer;
         }
-     
-      
-        public int CalareaScanningX()
+
+        public Double CalculateStepX()
         {
-            float CoVunitX = UnitXForCal(UnitX);
-            int LoopAreaX = (int)Math.Round((float)(TotalAreaX * 1E-3f) / (MoveStepX * CoVunitX));
-            Debug.WriteLine($"[X loop] {LoopAreaX.ToString()}, [Total Area X:] {TotalAreaX}, [Movement Step X:] {MoveStepX}, [Unit X:] {CoVunitX}");
+            double StepX = MoveStepX * UnitToPrefix(UnitX) / Math.Pow(10, -3);
+            Debug.WriteLine($"[Step X] = {StepX} ");
+            return StepX;
+        }
+
+        public Double CalculateStepY()
+        {
+            double StepY = MoveStepY * UnitToPrefix(UnitY) / Math.Pow(10, -3);
+            Debug.WriteLine($"[Step Y] = {StepY} ");
+            return StepY;
+        }
+
+        public int CalAreaScanningX()
+        {
+            int LoopAreaX = (int)Math.Round((double)(TotalAreaX * 1E-3) / (MoveStepX * UnitToPrefix(UnitX)));
+            Debug.WriteLine($"[X loop] {LoopAreaX.ToString()}, [Total Area X:] {TotalAreaX}, [Movement Step X:] {MoveStepX}, [Unit X:] {UnitToPrefix(UnitX)}");
             return LoopAreaX;
         }
 
-        public int CalareaScanningY()
+        public int CalAreaScanningY()
         {
-            float CoVunitY = UnitYForCal(UnitY);
-            int LoopAreaY = (int)Math.Round((float)(TotalAreaY * 1E-3f) / (MoveStepY * CoVunitY));
-            Debug.WriteLine($"[Y loop] {LoopAreaY.ToString()}, [Total Area Y:] {TotalAreaY}, [Movement Step Y:] {MoveStepY}, [Unit Y:] {CoVunitY}");
+            int LoopAreaY = (int)Math.Round((double)(TotalAreaY * 1E-3) / (MoveStepY * UnitToPrefix(UnitY)));
+            Debug.WriteLine($"[Y loop] {LoopAreaY.ToString()}, [Total Area Y:] {TotalAreaY}, [Movement Step Y:] {MoveStepY}, [Unit Y:] {UnitToPrefix(UnitY)}");
             return LoopAreaY;
 
         }

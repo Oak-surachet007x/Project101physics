@@ -207,9 +207,6 @@ namespace CodingLabpro.frmChild
             RB_resolutionAuto.Enabled = !EnabledItem;
             RB_autorange.Enabled = !EnabledItem;
             RB_Customrange.Enabled = !EnabledItem;
-            RB_autoON.Enabled = !EnabledItem;
-            RB_autoOFF.Enabled = !EnabledItem;
-            RB_autoOnce.Enabled = !EnabledItem;
             Btn_QueryResolution.Enabled = !EnabledItem;
             CBtrigger.Enabled = !EnabledItem;
             totalAreaXTextBox.Enabled = !EnabledItem;
@@ -268,9 +265,10 @@ namespace CodingLabpro.frmChild
 
         }
 
+        #region Events for Scan Grid Initialization and Status Changes
         public event Action<int, int> ScanGridInitializeRequested;
         public event Action<int, int, ScanCellStatus> ScanStatusChanged;   // row, column, status
- 
+        #endregion
 
         #region Setup Default Value Settings
         private void InitializeDefaultSettings()
@@ -886,22 +884,6 @@ namespace CodingLabpro.frmChild
 
         #endregion
 
-        private string Autozero_Measurement() // คำสั่ง autozero สำหรับใช้กับ SENSE เท่านั้น
-        {
-            switch (GlobalMeasurementSettings.Instance.AutozeroMode)
-            {
-                case "ON":
-                    return "ZERO:AUTO ON";
-                case "OFF":
-                    return "ZERO:AUTO OFF";
-                case "ONCE":
-                    return "ZERO:AUTO ONCE";
-                default:
-                    throw new InvalidOperationException("Unknown AutozeroMode: " + GlobalMeasurementSettings.Instance.AutozeroMode);
-            }
-
-        }
-
         #region DMM Setup Measurement Command
         private void SetupMeasurementCommand()
         {
@@ -967,6 +949,21 @@ namespace CodingLabpro.frmChild
             OnMeasurementWithDisplay?.Invoke(DisplayValue);
         }
 
+        // Store the simulated state at the class level so it drifts realistically
+        private static readonly Random _random = new Random();
+        private static readonly object _randomLock = new object();
+
+        private double _simulatedVoltage = 220.0;
+        private readonly bool _isSimulationMode = true; // Toggle between real DMM and simulator
+
+        // Helper method because Math.Clamp does not exist in .NET Framework 4.8
+        private static double Clamp(double value, double min, double max)
+        {
+            if (value < min) return min;
+            if (value > max) return max;
+            return value;
+        }
+
         private async Task<string> ReadMeasurementasync(CancellationToken token)
         {
             try
@@ -974,8 +971,23 @@ namespace CodingLabpro.frmChild
                 return await Task.Run(() =>
                 {
                     //string Value_Masurement = myDMM.ReadString().Trim();
-                    string Value_Masurement = "-1.38778E-04"; //Test Code
-                    return Value_Masurement;
+                    //string Value_Masurement = "-1.38778E-04"; //Test Code
+
+                    //ramdom value for simulation
+                    if (_isSimulationMode)
+                    {
+                        lock (_randomLock)
+                        {
+                            // Simulate a small random drift in the voltage
+                            double drift = (_random.NextDouble() - 0.5) * 0.1; // Drift between -0.05 and +0.05
+                            _simulatedVoltage += drift;
+                            // Clamp the simulated voltage to a reasonable range (e.g., 210V to 230V)
+                            _simulatedVoltage = Clamp(_simulatedVoltage, 210.0, 230.0);
+                        }
+                    }
+
+
+                    return _simulatedVoltage.ToString("0.00000E+00");
 
 
                 }, token);
@@ -1192,18 +1204,18 @@ namespace CodingLabpro.frmChild
                     ValueProcessY = MovementPositiveY(calculate.MoveStepY, calculate.UnitY);
                     ValueNegativeX = MovementNegativeX(calculate.MoveStepX, calculate.UnitX);
                     ValueTimer = calculate.ReturnTimer();
-                    LoopAreaX = calculate.CalareaScanningX();
-                    LoopAreaY = calculate.CalareaScanningY();
+                    LoopAreaX = calculate.CalAreaScanningX();
+                    LoopAreaY = calculate.CalAreaScanningY();
 
                     GlobalMeasurementSettings.Instance.CountOfRows = LoopAreaY;
                     GlobalMeasurementSettings.Instance.CountOfColumns = LoopAreaX;
 
                     settings = new ScanSettings
                     {
-                        AreaX = (int)calculate.TotalAreaX,
-                        AreaY = (int)calculate.TotalAreaY,
-                        StepX = (double)calculate.MoveStepX,
-                        StepY = (double)calculate.MoveStepY,
+                        AreaX = calculate.CalAreaScanningX(),
+                        AreaY = calculate.CalAreaScanningY(),
+                        StepX = calculate.CalculateStepX(),
+                        StepY = calculate.CalculateStepY(),
                         StartX = 0,
                         StartY = 0
                     };
@@ -1573,7 +1585,7 @@ namespace CodingLabpro.frmChild
             }
             else if (Unit == "mm")
             {
-                int MathValueX = (int)(((MovestepX   * Math.Pow(10, -3)) * 1) / (2 * Math.Pow(10, -6)));
+                int MathValueX = (int)(((MovestepX * Math.Pow(10, -3)) * 1) / (2 * Math.Pow(10, -6)));
                 Debug.WriteLine($"[Negative X Movement Value: ] {MathValueX} Step");
                 return $"M:XP-{MathValueX}";
 

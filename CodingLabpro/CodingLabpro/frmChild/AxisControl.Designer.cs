@@ -60,11 +60,6 @@
             this.label5 = new System.Windows.Forms.Label();
             this.label6 = new System.Windows.Forms.Label();
             this.BtnCancel_scaning = new System.Windows.Forms.Button();
-            this.GBautozero = new System.Windows.Forms.GroupBox();
-            this.MessageWarning1 = new System.Windows.Forms.Label();
-            this.RB_autoOnce = new System.Windows.Forms.RadioButton();
-            this.RB_autoON = new System.Windows.Forms.RadioButton();
-            this.RB_autoOFF = new System.Windows.Forms.RadioButton();
             this.totalAreaXTextBox = new System.Windows.Forms.TextBox();
             this.InputValue_area = new System.Windows.Forms.BindingSource(this.components);
             this.totalAreaYTextBox = new System.Windows.Forms.TextBox();
@@ -109,7 +104,6 @@
             delaySteppingLabel = new System.Windows.Forms.Label();
             this.GBreport_Data.SuspendLayout();
             this.GBmotorport.SuspendLayout();
-            this.GBautozero.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.InputValue_area)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.errorProvider1)).BeginInit();
             this.GBMeas.SuspendLayout();
@@ -497,67 +491,6 @@
             this.BtnCancel_scaning.Text = "Cancel";
             this.BtnCancel_scaning.UseVisualStyleBackColor = true;
             this.BtnCancel_scaning.Click += new System.EventHandler(this.BtnCancel_scaning_Click);
-            // 
-            // GBautozero
-            // 
-            this.GBautozero.Controls.Add(this.MessageWarning1);
-            this.GBautozero.Controls.Add(this.RB_autoOnce);
-            this.GBautozero.Controls.Add(this.RB_autoON);
-            this.GBautozero.Controls.Add(this.RB_autoOFF);
-            this.GBautozero.Font = new System.Drawing.Font("Cascadia Code Light", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.GBautozero.ForeColor = System.Drawing.Color.White;
-            this.GBautozero.Location = new System.Drawing.Point(341, 708);
-            this.GBautozero.Name = "GBautozero";
-            this.GBautozero.Size = new System.Drawing.Size(312, 63);
-            this.GBautozero.TabIndex = 49;
-            this.GBautozero.TabStop = false;
-            this.GBautozero.Text = "Auto Zero";
-            this.GBautozero.Visible = false;
-            // 
-            // MessageWarning1
-            // 
-            this.MessageWarning1.AutoSize = true;
-            this.MessageWarning1.Location = new System.Drawing.Point(197, 19);
-            this.MessageWarning1.Name = "MessageWarning1";
-            this.MessageWarning1.Size = new System.Drawing.Size(80, 34);
-            this.MessageWarning1.TabIndex = 3;
-            this.MessageWarning1.Text = "#SENSe:  \r\nfuntions";
-            // 
-            // RB_autoOnce
-            // 
-            this.RB_autoOnce.AutoSize = true;
-            this.RB_autoOnce.Location = new System.Drawing.Point(113, 22);
-            this.RB_autoOnce.Name = "RB_autoOnce";
-            this.RB_autoOnce.Size = new System.Drawing.Size(58, 21);
-            this.RB_autoOnce.TabIndex = 2;
-            this.RB_autoOnce.TabStop = true;
-            this.RB_autoOnce.Text = "ONCE";
-            this.RB_autoOnce.UseVisualStyleBackColor = true;
-            this.RB_autoOnce.CheckedChanged += new System.EventHandler(this.RB_autoOnce_CheckedChanged);
-            // 
-            // RB_autoON
-            // 
-            this.RB_autoON.AutoSize = true;
-            this.RB_autoON.Location = new System.Drawing.Point(65, 22);
-            this.RB_autoON.Name = "RB_autoON";
-            this.RB_autoON.Size = new System.Drawing.Size(42, 21);
-            this.RB_autoON.TabIndex = 1;
-            this.RB_autoON.TabStop = true;
-            this.RB_autoON.Text = "ON";
-            this.RB_autoON.UseVisualStyleBackColor = true;
-            this.RB_autoON.CheckedChanged += new System.EventHandler(this.RB_autoON_CheckedChanged);
-            // 
-            // RB_autoOFF
-            // 
-            this.RB_autoOFF.AutoSize = true;
-            this.RB_autoOFF.Location = new System.Drawing.Point(9, 22);
-            this.RB_autoOFF.Name = "RB_autoOFF";
-            this.RB_autoOFF.Size = new System.Drawing.Size(50, 21);
-            this.RB_autoOFF.TabIndex = 0;
-            this.RB_autoOFF.TabStop = true;
-            this.RB_autoOFF.Text = "OFF";
-            this.RB_autoOFF.UseVisualStyleBackColor = true;
-            this.RB_autoOFF.CheckedChanged += new System.EventHandler(this.RB_autoOFF_CheckedChanged);
             // 
             // totalAreaXTextBox
             // 
@@ -1065,7 +998,6 @@
             this.Controls.Add(this.totalAreaYTextBox);
             this.Controls.Add(totalAreaXLabel);
             this.Controls.Add(this.totalAreaXTextBox);
-            this.Controls.Add(this.GBautozero);
             this.Controls.Add(this.BtnCancel_scaning);
             this.Controls.Add(this.Btn_runscaning);
             this.Controls.Add(this.labeltitle);
@@ -1096,8 +1028,6 @@
             this.GBreport_Data.ResumeLayout(false);
             this.GBreport_Data.PerformLayout();
             this.GBmotorport.ResumeLayout(false);
-            this.GBautozero.ResumeLayout(false);
-            this.GBautozero.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.InputValue_area)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.errorProvider1)).EndInit();
             this.GBMeas.ResumeLayout(false);
@@ -1143,9 +1073,6 @@
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.Label label6;
         private System.Windows.Forms.Button BtnCancel_scaning;
-        private System.Windows.Forms.GroupBox GBautozero;
-        private System.Windows.Forms.RadioButton RB_autoON;
-        private System.Windows.Forms.RadioButton RB_autoOFF;
         private System.Windows.Forms.BindingSource InputValue_area;
         private System.Windows.Forms.TextBox totalAreaXTextBox;
         private System.Windows.Forms.TextBox totalAreaYTextBox;
@@ -1155,8 +1082,6 @@
         private System.Windows.Forms.ComboBox unitYComboBox;
         private System.Windows.Forms.ComboBox delaySteppingComboBox;
         private System.Windows.Forms.ErrorProvider errorProvider1;
-        private System.Windows.Forms.RadioButton RB_autoOnce;
-        private System.Windows.Forms.Label MessageWarning1;
         private System.Windows.Forms.Button Btn_SCPItest;
         private System.Windows.Forms.GroupBox GBrange;
         private System.Windows.Forms.Label label2;
