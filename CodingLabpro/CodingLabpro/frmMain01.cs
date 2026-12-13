@@ -166,12 +166,13 @@ namespace CodingLabpro
             Columns = GlobalMeasurementSettings.Instance.CountOfColumns;
 
             //สร้าง DataTable สำหรับการวัด จากคลาส CalculateCellsDataTable
-            builder = new CalculateCellsDataTable(Rows, Columns); //สร้างอินสแตนซ์ของ CalculateCellsDataTable
+            builder = new CalculateCellsDataTable(Rows, Columns); //สร้างอินสแตนซ์ของ CalculateCellsDataTable จาก global settings
             dataTable_measurement = builder.BuildTable(); // สร้าง DataTable โดยใช้เมธอด BuildTable
             cellsDataTable = (CalculateCellsDataTable)builder; // <-- Assign the instance here
             cellsDataTable.DebugReport();
 
             //สร้าง DataTable และเชื่อมโยงกับ DataGridView
+            Main_datagrid.Tables.Clear();
             Main_datagrid.Tables.Add(dataTable_measurement);
             BindingSource_DataMeasure.DataSource = dataTable_measurement;
             DgvMeasurement.DataSource = BindingSource_DataMeasure;
@@ -330,12 +331,12 @@ namespace CodingLabpro
             DgvMeasurement.DefaultCellStyle.ForeColor = Color.Black;
             DgvMeasurement.DefaultCellStyle.BackColor = Color.White;
             DgvMeasurement.DefaultCellStyle.Font = new Font("Microsoft Sans Serif", 12, FontStyle.Regular);
-            DgvMeasurement.DefaultCellStyle.Alignment = DataGridViewContentAlignment.BottomRight;
-            DgvMeasurement.DefaultCellStyle.Format = "E5"; // รูปแบบวิทยาศาสตร์ (Scientific Notation
-            DgvMeasurement.ColumnHeadersDefaultCellStyle.Font = new Font("Microsoft Sans Serif", 10, FontStyle.Bold);
+            DgvMeasurement.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            DgvMeasurement.DefaultCellStyle.Format = "0.00000E+00"; ; // รูปแบบวิทยาศาสตร์ (Scientific Notation)
+            DgvMeasurement.ColumnHeadersDefaultCellStyle.Font = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
             DgvMeasurement.ColumnHeadersHeight = 50; // Set the desired height in pixels
             DgvMeasurement.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            DgvMeasurement.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
+            //DgvMeasurement.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
 
 
         }
@@ -569,26 +570,38 @@ namespace CodingLabpro
                 LBExportFile.Text = $"Saving to : {fileSavePath}"; // อัปเดตข้อความสถานะ กำลังบันทึกไฟล์
                 try
                 {
-                    using (StreamWriter writer = new StreamWriter(fileSavePath))
+                    using (StreamWriter writer = new StreamWriter(fileSavePath, false, System.Text.Encoding.UTF8))
                     {
-                        // เขียนส่วนหัวของคอลัมน์
-                        for (int i = 0; i < dataTable_measurement.Columns.Count; i++)
+                        // Write the table headers once as the first row.
+                        List<string> headerValues = new List<string>();
+
+                        for (int colIndex = 0; colIndex < dataTable_measurement.Columns.Count; colIndex++)
                         {
-                            writer.Write(dataTable_measurement.Columns[i].ColumnName);
-                            if (i < dataTable_measurement.Columns.Count - 1)
-                                writer.Write(","); // คั่นด้วยเครื่องหมายจุลภาค
+                            string header = dataTable_measurement.Columns[colIndex].ColumnName
+                                .Replace("\"", "\"\"");
+
+                            headerValues.Add("\"" + header + "\"");
                         }
-                        writer.WriteLine();
-                        // เขียนข้อมูลแต่ละแถว
-                        foreach (DataRow row in dataTable_measurement.Rows)
+
+                        writer.WriteLine(string.Join(",", headerValues));
+
+                        // Write the table data rows.
+                        for (int rowIndex = 0; rowIndex < dataTable_measurement.Rows.Count; rowIndex++)
                         {
-                            for (int i = 0; i < dataTable_measurement.Columns.Count; i++)
+                            List<string> rowValues = new List<string>();
+
+                            for (int colIndex = 0; colIndex < dataTable_measurement.Columns.Count; colIndex++)
                             {
-                                writer.Write(row[i].ToString());
-                                if (i < dataTable_measurement.Columns.Count - 1)
-                                    writer.Write(","); // คั่นด้วยเครื่องหมายจุลภาค
+                                object value = dataTable_measurement.Rows[rowIndex][colIndex];
+                                string text = value != DBNull.Value
+                                    ? value.ToString()
+                                    : string.Empty;
+
+                                text = text.Replace("\"", "\"\"");
+                                rowValues.Add("\"" + text + "\"");
                             }
-                            writer.WriteLine();
+
+                            writer.WriteLine(string.Join(",", rowValues));
                         }
                     }
                     ShowMessage("OK", "CSV file exported successfully!");
@@ -636,12 +649,16 @@ namespace CodingLabpro
                 Cblistaddress2.Size = new Size(290, 29);
                 Cblistaddress3.Size = new Size(263, 29);
 
+                //GBtracking.Size = new Size(484, 257);
+
             }
             else if (this.WindowState == FormWindowState.Maximized)
             {
                 tableLayoutPanel1.ColumnStyles.Clear();
                 tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F)); // คอลัมน์แรกกว้าง 100%
                 tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); // คอลัมน์ที่สองปรับอัตโนมัติ
+
+                //GBtracking.Size = new Size(1000, 500);
             }
 
         }

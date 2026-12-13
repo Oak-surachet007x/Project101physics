@@ -127,7 +127,7 @@ namespace CodingLabpro
 
         private void FrmLayout_Load(object sender, EventArgs e)
         {
-           
+            this.Icon = Properties.Resources.favicon_logo;
         }
        
         

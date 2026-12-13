@@ -34,12 +34,10 @@ namespace CodingLabpro.Tracking_scan
         public double StartY { get; set; }
 
         // จำนวน Column
-        public int Columns =>
-            (int)Math.Round(AreaX / StepX);
+        public int Columns => AreaX ;
 
         // จำนวน Row
-        public int Rows =>
-            (int)Math.Round(AreaY / StepY);
+        public int Rows => AreaY ;
 
         // ตรวจสอบค่าการตั้งค่า
         public void Validate()
